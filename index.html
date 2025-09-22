@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadhaar Linking vs DBT Seeding - Student Awareness Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Navigation Bar */
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            padding: 3rem 1rem 2rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: fadeInDown 1s ease;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease;
+        }
+
+        /* Main Content Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Split Content Area */
+        .split-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: slideIn 0.8s ease;
+        }
+
+        .upload-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .aadhaar-icon {
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+        }
+
+        .dbt-icon {
+            background: linear-gradient(135deg, #4ecdc4, #6ee7df);
+        }
+
+        .section-title h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .section-title p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: #fafafa;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f5f5ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #f0f0ff;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #999;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .upload-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+        }
+
+        .upload-button:hover {
+            transform: scale(1.05);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .preview-container {
+            width: 100%;
+            max-height: 250px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .preview-container img,
+        .preview-container video {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        /* Banner Section */
+        .banner-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 1s ease;
+        }
+
+        .banner-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .banner-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: white;
+        }
+
+        .banner-title {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .banner-text {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            outline: none;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .banner-text:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .learn-more {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .learn-more:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        /* Info Cards */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+            padding: 0 2rem;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .info-card h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .split-container {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .banner-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">📱 Aadhaar Awareness Portal</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#learning" id="learningModule">Learning Module</a></li>
+                <li><a href="#resources">Resources</a></li>
+                <li><a href="#faq">FAQ</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="header">
+        <h1>Understanding the Difference</h1>
+        <p>Learn about Aadhaar Linking vs Direct Beneficiary Transfer (DBT) Seeding</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Split Upload Sections -->
+        <div class="split-container">
+            <!-- Left Section - Aadhaar Linking -->
+            <div class="upload-section">
+                <div class="section-header">
+                    <div class="icon aadhaar-icon">🔗</div>
+                    <div class="section-title">
+                        <h2>Aadhaar Linking</h2>
+                        <p>Upload content about Aadhaar linking process</p>
+                    </div>
+                </div>
+                <div class="upload-area" id="aadhaarUpload" ondrop="dropHandler(event, 'aadhaar');" ondragover="dragOverHandler(event);" ondragleave="dragLeaveHandler(event);">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">
+                        <p><strong>Drag & Drop</strong> your photo or video here</p>
+                        <p>or</p>
+                    </div>
+                    <button class="upload-button" onclick="document.getElementById('aadhaarFile').click()">Browse Files</button>
+                    <input type="file" id="aadhaarFile" class="file-input" accept="image/*,video/*" onchange="handleFileSelect(event, 'aadhaar')">
+                    <div id="aadhaarPreview" class="preview-container" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- Right Section - DBT Seeding -->
+            <div class="upload-section">
+                <div class="section-header">
+                    <div class="icon dbt-icon">💳</div>
+                    <div class="section-title">
+                        <h2>DBT Seeding</h2>
+                        <p>Upload content about DBT seeding process</p>
+                    </div>
+                </div>
+                <div class="upload-area" id="dbtUpload" ondrop="dropHandler(event, 'dbt');" ondragover="dragOverHandler(event);" ondragleave="dragLeaveHandler(event);">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">
+                        <p><strong>Drag & Drop</strong> your photo or video here</p>
+                        <p>or</p>
+                    </div>
+                    <button class="upload-button" onclick="document.getElementById('dbtFile').click()">Browse Files</button>
+                    <input type="file" id="dbtFile" class="file-input" accept="image/*,video/*" onchange="handleFileSelect(event, 'dbt')">
+                    <div id="dbtPreview" class="preview-container" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner Section -->
+        <div class="banner-section" onclick="navigateToLearning()">
+            <div class="banner-content">
+                <h2 class="banner-title">Ready to Learn More?</h2>
+                <div contenteditable="true" class="banner-text" onclick="event.stopPropagation();">
+                    Click here to edit this message - Discover the complete guide to Aadhaar linking and DBT seeding
+                </div>
+                <div class="learn-more">
+                    Access Learning Module →
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="info-cards">
+            <div class="info-card">
+                <h3>📊 Key Differences</h3>
+                <p>Understand the fundamental differences between linking and seeding</p>
+            </div>
+            <div class="info-card">
+                <h3>✅ Benefits</h3>
+                <p>Learn about the advantages of proper Aadhaar integration</p>
+            </div>
+            <div class="info-card">
+                <h3>🔒 Security</h3>
+                <p>Know how your data is protected in both processes</p>
+            </div>
+            <div class="info-card">
+                <h3>📝 Documentation</h3>
+                <p>Find out what documents you need for each process</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // File upload handlers
+        function handleFileSelect(event, type) {
+            const file = event.target.files[0];
+            if (file) {
+                displayPreview(file, type);
+            }
+        }
+
+        function displayPreview(file, type) {
+            const reader = new FileReader();
+            const previewContainer = document.getElementById(type + 'Preview');
+            const uploadArea = document.getElementById(type + 'Upload');
+            
+            reader.onload = function(e) {
+                let previewHTML = '';
+                
+                if (file.type.startsWith('image/')) {
+                    previewHTML = `<img src="${e.target.result}" alt="Preview">`;
+                } else if (file.type.startsWith('video/')) {
+                    previewHTML = `<video controls><source src="${e.target.result}" type="${file.type}"></video>`;
+                }
+                
+                previewContainer.innerHTML = previewHTML;
+                previewContainer.style.display = 'block';
+                
+                // Hide upload instructions
+                uploadArea.querySelector('.upload-icon').style.display = 'none';
+                uploadArea.querySelector('.upload-text').style.display = 'none';
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        // Drag and drop handlers
+        function dragOverHandler(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('dragover');
+        }
+
+        function dragLeaveHandler(ev) {
+            ev.currentTarget.classList.remove('dragover');
+        }
+
+        function dropHandler(ev, type) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('dragover');
+            
+            if (ev.dataTransfer.items) {
+                for (let i = 0; i < ev.dataTransfer.items.length; i++) {
+                    if (ev.dataTransfer.items[i].kind === 'file') {
+                        const file = ev.dataTransfer.items[i].getAsFile();
+                        if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+                            displayPreview(file, type);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Navigation function
+        function navigateToLearning() {
+            // Simulate navigation to learning module
+            document.getElementById('learningModule').click();
+            alert('Navigating to Learning Module...\n\nThis would redirect to the comprehensive learning section about Aadhaar linking and DBT seeding.');
+        }
+
+        // Banner text editing
+        document.querySelector('.banner-text').addEventListener('blur', function() {
+            console.log('Banner text updated:', this.innerText);
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.getAttribute('href').startsWith('#')) {
+                    e.preventDefault();
+                    const target = this.getAttribute('href');
+                    if (target === '#learning') {
+                        alert('Learning Module: Complete guide to Aadhaar and DBT processes');
+                    } else {
+                        alert(`Navigating to ${target.substring(1)} section`);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
